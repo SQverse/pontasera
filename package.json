@@ -1,0 +1,22 @@
+{
+  "name": "pontasera",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PONTASERA - pencatatan setoran dan rekap bank sampah (prototype STACK 2026)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "setup": "node scripts/setup.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "mysql2": "^3.24.6"
+  }
+}

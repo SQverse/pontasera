@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slip Setoran · PONTASERA</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .slips { display: grid; gap: 16px; }
+    .slip { background: #fff; border: 1.5px solid #333; border-radius: 6px; padding: 14px 16px; page-break-inside: avoid; }
+    .slip h3 { margin: 0 0 8px; font-size: 1rem; }
+    .slip .meta { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 8px; font-size: .9rem; }
+    .slip .box { display: inline-block; min-width: 120px; border-bottom: 1px solid #333; }
+    .slip table { font-size: .88rem; }
+    .slip th, .slip td { border: 1px solid #333; padding: 5px 8px; }
+    .slip td.blank { width: 110px; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      .slips { grid-template-columns: 1fr 1fr; gap: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="no-print page-head">
+      <h1>Slip Setoran Kosong</h1>
+      <p class="muted">Cetak slip ini untuk dipakai saat menimbang. Isinya (tanggal, nomor nasabah, berat per jenis) sama dengan yang diisi di halaman Input Setoran, jadi mudah disalin ke PONTASERA di akhir hari.</p>
+      <div class="actions">
+        <button type="button" onclick="window.print()">Cetak (4 slip per A4)</button>
+        <a class="btn btn-light" href="/batch.html">← Kembali ke Input Setoran</a>
+      </div>
+    </div>
+    <div class="slips" id="slips"></div>
+  </main>
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      const { materials } = await API.get('/api/materials');
+      const one = `
+        <div class="slip">
+          <h3>SLIP SETORAN BANK SAMPAH</h3>
+          <div class="meta">
+            <span>Tanggal: <span class="box">&nbsp;</span></span>
+            <span>No. nasabah: <span class="box">&nbsp;</span></span>
+          </div>
+          <table>
+            <thead><tr><th>Jenis sampah</th><th>Berat (kg)</th></tr></thead>
+            <tbody>${materials.map((m) => `<tr><td>${esc(m.name)}</td><td class="blank"></td></tr>`).join('')}</tbody>
+          </table>
+          <div class="meta" style="margin-top:8px"><span>Petugas: <span class="box">&nbsp;</span></span></div>
+        </div>`;
+      document.getElementById('slips').innerHTML = one.repeat(4);
+    })().catch((err) => console.error(err));
+  </script>
+</body>
+</html>

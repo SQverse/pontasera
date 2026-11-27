@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasabah · PONTASERA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1>Nasabah</h1>
+      <div class="muted">Cari nasabah untuk melihat riwayat setorannya, atau daftarkan nasabah baru.</div>
+    </div>
+
+    <div id="msg" class="hidden"></div>
+
+    <!-- Riwayat satu nasabah (tampil jika ?id=) -->
+    <div class="card hidden" id="historyCard">
+      <div class="actions" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 id="hName" style="margin-bottom:2px"></h2>
+          <div class="muted" id="hMeta"></div>
+        </div>
+        <a class="btn btn-light" href="/member.html">← Semua nasabah</a>
+      </div>
+      <div class="grid grid-3" style="margin:12px 0">
+        <div class="stat"><div class="label">Jumlah setoran</div><div class="value" id="hCount">-</div></div>
+        <div class="stat"><div class="label">Total berat</div><div class="value" id="hKg">-</div></div>
+        <div class="stat"><div class="label">Total nilai</div><div class="value" id="hValue">-</div></div>
+      </div>
+      <div id="hList"></div>
+    </div>
+
+    <!-- Daftar nasabah -->
+    <div id="listSection">
+      <div class="card">
+        <h2>Daftarkan nasabah baru</h2>
+        <form class="inline-fields" id="addForm">
+          <div class="field"><label for="newName">Nama</label><input id="newName" maxlength="100" required></div>
+          <div class="field"><label for="newPhone">No. HP (opsional)</label><input id="newPhone" inputmode="tel" maxlength="20"></div>
+          <div class="field" style="flex:0 0 auto"><button type="submit">Simpan</button></div>
+        </form>
+        <p class="muted" style="margin-bottom:0">Nomor nasabah dibuat otomatis. PONTASERA tidak menyimpan NIK.</p>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="search">Cari nama atau nomor nasabah</label>
+          <input id="search" placeholder="contoh: 007 atau Siti">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No.</th><th>Nama</th><th class="num">Setoran</th><th class="num">Total berat</th><th class="num">Total nilai</th><th>Terakhir</th></tr></thead>
+            <tbody id="list"><tr><td colspan="6" class="empty">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    const msg = document.getElementById('msg');
+    const params = new URLSearchParams(location.search);
+
+    async function loadList(q = '') {
+      const { members } = await API.get('/api/members?q=' + encodeURIComponent(q));
+      document.getElementById('list').innerHTML = members.length
+        ? members.map((m) => `
+            <tr class="clickable" onclick="location.href='/member.html?id=${m.id}'">
+              <td>${esc(m.member_number)}</td>
+              <td>${esc(m.name)}</td>
+              <td class="num">${m.deposit_count}</td>
+              <td class="num">${fmtKg(m.total_kg)}</td>
+              <td class="num">${fmtRp(m.total_value)}</td>
+              <td>${m.last_deposit ? fmtDate(m.last_deposit) : '-'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="empty">Nasabah tidak ditemukan.</td></tr>';
+    }
+
+    async function loadHistory(id) {
+      const data = await API.get(`/api/members/${encodeURIComponent(id)}/history`);
+      document.getElementById('listSection').classList.add('hidden');
+      document.getElementById('historyCard').classList.remove('hidden');
+      document.getElementById('hName').textContent = `${data.member.member_number} · ${data.member.name}`;
+      document.getElementById('hMeta').textContent = data.member.phone ? `HP: ${data.member.phone}` : 'Riwayat setoran';
+      document.getElementById('hCount').textContent = data.totals.deposit_count;
+      document.getElementById('hKg').textContent = fmtKg(data.totals.total_kg);
+      document.getElementById('hValue').textContent = fmtRp(data.totals.total_value);
+      document.getElementById('hList').innerHTML = data.deposits.length
+        ? data.deposits.map((d) => `
+            <div class="history-item">
+              <div class="head"><span>${fmtDate(d.deposit_date)}</span><span>${fmtRp(d.total_value)}</span></div>
+              <ul>${d.items.map((it) => `<li>${esc(it.material)}: ${fmtKg(it.weight_kg)} × ${fmtRp(it.price_per_kg)} = ${fmtRp(it.value)}</li>`).join('')}</ul>
+            </div>`).join('')
+        : '<div class="empty">Belum ada setoran.</div>';
+    }
+
+    let timer;
+    document.getElementById('search').addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => loadList(e.target.value).catch((err) => showAlert(msg, err.message)), 250);
+    });
+
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(msg);
+      try {
+        const { member } = await API.post('/api/members', {
+          name: document.getElementById('newName').value,
+          phone: document.getElementById('newPhone').value
+        });
+        showAlert(msg, `Nasabah ${member.member_number} · ${member.name} berhasil didaftarkan.`, 'success');
+        e.target.reset();
+        await loadList(document.getElementById('search').value);
+      } catch (err) {
+        showAlert(msg, err.message);
+      }
+    });
+
+    (async () => {
+      await initPage('member');
+      if (params.get('id')) await loadHistory(params.get('id'));
+      else await loadList();
+    })().catch((err) => showAlert(msg, err.message));
+  </script>
+</body>
+</html>

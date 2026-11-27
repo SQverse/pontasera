@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk · PONTASERA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="demo-banner">Prototype STACK 2026 · data di aplikasi ini adalah <strong>data contoh (simulasi)</strong></div>
+  <div class="login-wrap">
+    <form class="card login-card" id="loginForm">
+      <div class="brand-big">PONTASERA</div>
+      <p class="muted" style="text-align:center;margin-top:0">Pencatatan setoran dan rekap bank sampah</p>
+      <div id="msg" class="hidden"></div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-big">Masuk</button>
+      <p class="muted" style="text-align:center;margin-bottom:0">Akun demo dibuat lewat <code>npm run setup</code></p>
+    </form>
+  </div>
+  <script src="/js/common.js"></script>
+  <script>
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('msg');
+    API.get('/api/me').then(() => { location.href = '/index.html'; }).catch(() => {});
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(msg);
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+      try {
+        await API.post('/api/login', {
+          username: document.getElementById('username').value,
+          password: document.getElementById('password').value
+        });
+        location.href = '/index.html';
+      } catch (err) {
+        showAlert(msg, err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

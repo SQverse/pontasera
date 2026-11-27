@@ -1,0 +1,173 @@
+/* PONTASERA - gaya dasar, mobile-first */
+:root {
+  --green: #1e7a4f;
+  --green-dark: #155c3b;
+  --green-soft: #e6f3ec;
+  --ink: #1d2521;
+  --muted: #5d6b64;
+  --line: #d9e1dc;
+  --bg: #f5f7f6;
+  --white: #fff;
+  --warn-bg: #fff6db;
+  --warn-ink: #6b5200;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.45;
+}
+a { color: var(--green); }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: .9rem; }
+.hidden { display: none !important; }
+
+/* Banner data demo */
+.demo-banner {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: .82rem;
+  text-align: center;
+  padding: 6px 12px;
+}
+
+/* Header & navigasi */
+.topbar {
+  background: var(--green);
+  color: var(--white);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { font-weight: 700; letter-spacing: .5px; color: var(--white); text-decoration: none; font-size: 1.1rem; }
+.topbar .user { font-size: .85rem; opacity: .9; }
+.topbar button { background: transparent; border: 1px solid rgba(255,255,255,.6); color: var(--white); padding: 4px 10px; font-size: .85rem; }
+nav.menu {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  overflow-x: auto;
+  padding: 0 8px;
+}
+nav.menu a {
+  padding: 12px 12px;
+  text-decoration: none;
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: .92rem;
+  border-bottom: 3px solid transparent;
+}
+nav.menu a.active { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+.page-head { margin-bottom: 16px; }
+
+/* Kartu */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.stat { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.stat .label { font-size: .82rem; color: var(--muted); }
+.stat .value { font-size: 1.35rem; font-weight: 700; }
+
+/* Tombol & input */
+button, .btn {
+  font: inherit;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+button:hover, .btn:hover { background: var(--green-dark); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.btn-light { background: var(--white); color: var(--green); }
+.btn-light:hover { background: var(--green-soft); }
+.btn-danger-link { background: none; border: none; color: var(--danger); padding: 6px; }
+.btn-danger-link:hover { background: var(--danger-soft); }
+.btn-big { display: block; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 600; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+label { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; }
+input, select {
+  font: inherit;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+}
+input:focus, select:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
+.field { margin-bottom: 12px; }
+.inline-fields { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.inline-fields .field { flex: 1 1 160px; margin-bottom: 0; }
+
+/* Tabel */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { font-size: .8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: none; }
+tr.row-error td { background: var(--danger-soft); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--green-soft); }
+
+/* Tabel input sekaligus */
+.batch-table input, .batch-table select { padding: 8px; }
+.batch-table td { padding: 6px 4px; }
+.batch-table .col-no { width: 32px; color: var(--muted); text-align: center; }
+.batch-table .col-weight { width: 110px; }
+.batch-table .col-value { width: 120px; }
+.batch-table .col-del { width: 40px; }
+
+/* Pesan */
+.alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: .92rem; }
+.alert-error { background: var(--danger-soft); color: var(--danger); }
+.alert-success { background: var(--green-soft); color: var(--green-dark); }
+.alert-info { background: var(--warn-bg); color: var(--warn-ink); }
+.empty { color: var(--muted); text-align: center; padding: 20px; }
+
+/* Riwayat */
+.history-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.history-item:last-child { border-bottom: none; }
+.history-item .head { display: flex; justify-content: space-between; font-weight: 600; }
+.history-item ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: .9rem; }
+
+/* Login */
+.login-wrap { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-card { width: 100%; max-width: 360px; }
+.login-card .brand-big { color: var(--green); font-size: 1.8rem; font-weight: 800; text-align: center; letter-spacing: 1px; }
+
+/* Cetak */
+@media print {
+  .demo-banner, .topbar, nav.menu, .no-print { display: none !important; }
+  body { background: var(--white); }
+  main { padding: 0; max-width: none; }
+  .card { border: none; padding: 0; }
+}

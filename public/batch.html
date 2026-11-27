@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input Setoran · PONTASERA</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <h1>Input Setoran</h1>
+      <div class="muted">Salin isi slip atau buku setoran baris demi baris. Satu baris = satu jenis sampah. Nilai rupiah dihitung otomatis.</div>
+    </div>
+
+    <div id="msg" class="hidden"></div>
+
+    <div class="card">
+      <div class="inline-fields" style="margin-bottom:12px">
+        <div class="field">
+          <label for="depositDate">Tanggal setoran</label>
+          <input type="date" id="depositDate">
+        </div>
+        <div class="field" style="flex:0 0 auto">
+          <a class="btn btn-light" href="/slip.html" target="_blank">Cetak slip kosong</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th class="col-no">#</th>
+              <th>Nasabah</th>
+              <th>Jenis sampah</th>
+              <th class="col-weight num">Berat (kg)</th>
+              <th class="col-value num">Nilai</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              <td colspan="2">Total (<span id="rowCount">0</span> baris)</td>
+              <td class="num" id="totalKg">0 kg</td>
+              <td class="num" id="totalValue">Rp 0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="actions" style="margin-top:12px">
+        <button type="button" class="btn-light" id="addRow">+ Tambah baris</button>
+      </div>
+      <p class="muted">Tips: tekan <strong>Enter</strong> di kolom berat untuk menambah baris baru dengan nasabah yang sama.</p>
+    </div>
+
+    <button type="button" class="btn-big" id="saveBtn">Simpan semua</button>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    let members = [];
+    let materials = [];
+    const tbody = document.getElementById('rows');
+    const msg = document.getElementById('msg');
+
+    function memberOptions(selected) {
+      return '<option value="">Pilih nasabah</option>' + members.map((m) =>
+        `<option value="${m.id}" ${String(m.id) === String(selected) ? 'selected' : ''}>${esc(m.member_number)} · ${esc(m.name)}</option>`
+      ).join('');
+    }
+    function materialOptions(selected) {
+      return '<option value="">Pilih jenis</option>' + materials.map((m) =>
+        `<option value="${m.id}" ${String(m.id) === String(selected) ? 'selected' : ''}>${esc(m.name)} (${fmtRp(m.price_per_kg)}/kg)</option>`
+      ).join('');
+    }
+
+    function addRow(memberId = '', focus = 'member') {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="col-no"></td>
+        <td><select class="member" aria-label="Nasabah">${memberOptions(memberId)}</select></td>
+        <td><select class="material" aria-label="Jenis sampah">${materialOptions('')}</select></td>
+        <td class="col-weight"><input class="weight" inputmode="decimal" placeholder="0,0" aria-label="Berat (kg)"></td>
+        <td class="col-value num value">-</td>
+        <td class="col-del"><button type="button" class="btn-danger-link del" title="Hapus baris" aria-label="Hapus baris">✕</button></td>`;
+      tbody.appendChild(tr);
+      renumber();
+      const target = focus === 'material' ? tr.querySelector('.material') : tr.querySelector('.member');
+      target.focus();
+      return tr;
+    }
+
+    function renumber() {
+      [...tbody.rows].forEach((tr, i) => { tr.cells[0].textContent = i + 1; });
+      recalc();
+    }
+
+    function rowData(tr) {
+      const material = materials.find((m) => String(m.id) === tr.querySelector('.material').value);
+      const weight = parseWeight(tr.querySelector('.weight').value);
+      const value = material && weight > 0 ? Math.round(weight * material.price_per_kg) : null;
+      return {
+        member_id: tr.querySelector('.member').value,
+        material_id: tr.querySelector('.material').value,
+        weight,
+        value
+      };
+    }
+
+    function recalc() {
+      let kg = 0, value = 0;
+      [...tbody.rows].forEach((tr) => {
+        const d = rowData(tr);
+        tr.querySelector('.value').textContent = d.value === null ? '-' : fmtRp(d.value);
+        if (d.value !== null) { kg += d.weight; value += d.value; }
+      });
+      document.getElementById('rowCount').textContent = tbody.rows.length;
+      document.getElementById('totalKg').textContent = fmtKg(kg);
+      document.getElementById('totalValue').textContent = fmtRp(value);
+    }
+
+    tbody.addEventListener('input', (e) => {
+      e.target.closest('tr').classList.remove('row-error');
+      recalc();
+    });
+    tbody.addEventListener('change', recalc);
+    tbody.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('del')) return;
+      e.target.closest('tr').remove();
+      if (!tbody.rows.length) addRow();
+      renumber();
+    });
+    tbody.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.classList.contains('weight')) {
+        e.preventDefault();
+        const memberId = e.target.closest('tr').querySelector('.member').value;
+        addRow(memberId, memberId ? 'material' : 'member');
+      }
+    });
+
+    document.getElementById('addRow').addEventListener('click', () => {
+      const last = tbody.rows[tbody.rows.length - 1];
+      const memberId = last ? last.querySelector('.member').value : '';
+      addRow(memberId, memberId ? 'material' : 'member');
+    });
+
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      hideAlert(msg);
+      [...tbody.rows].forEach((tr) => tr.classList.remove('row-error'));
+
+      // Abaikan baris yang benar-benar kosong
+      const filled = [...tbody.rows].filter((tr) => {
+        const d = rowData(tr);
+        return d.member_id || d.material_id || tr.querySelector('.weight').value.trim();
+      });
+      if (!filled.length) return showAlert(msg, 'Isi minimal satu baris setoran.');
+
+      const rows = filled.map((tr) => {
+        const d = rowData(tr);
+        return { member_id: Number(d.member_id) || null, material_id: Number(d.material_id) || null, weight_kg: d.weight };
+      });
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      try {
+        const { saved } = await API.post('/api/deposits/batch', {
+          deposit_date: document.getElementById('depositDate').value,
+          rows
+        });
+        showAlert(msg,
+          `Tersimpan: ${saved.deposits} setoran (${saved.items} baris), ${fmtKg(saved.total_kg)}, ${fmtRp(saved.total_value)}. Rekap sudah otomatis diperbarui.`,
+          'success');
+        tbody.innerHTML = '';
+        addRow();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert(msg, err.message);
+        const idx = err.data && Number.isInteger(err.data.row) ? err.data.row : null;
+        if (idx !== null && filled[idx]) filled[idx].classList.add('row-error');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    (async () => {
+      await initPage('batch');
+      document.getElementById('depositDate').value = todayISO();
+      const [m, mt] = await Promise.all([API.get('/api/members'), API.get('/api/materials')]);
+      members = m.members;
+      materials = mt.materials;
+      addRow();
+    })().catch((err) => showAlert(msg, err.message));
+  </script>
+</body>
+</html>
