@@ -80,11 +80,13 @@ public/              halaman web (login, beranda, input setoran, nasabah, rekap,
 
 ## Sumber pihak ketiga & bantuan AI
 
-- Library: express, express-session, mysql2, bcryptjs, dotenv (lihat `package.json`).
-- **Bantuan AI:** kerangka awal kode prototype ini dibuat dengan bantuan Claude (Anthropic) lalu ditinjau dan dilanjutkan oleh tim. **[Tim: lengkapi siapa meninjau apa, dan tool AI lain yang dipakai.]**
+- Library: express, express-session, mysql2, bcryptjs, dotenv (versi dan lisensi: lihat `package.json` dan proposal Bagian 7.1). Database: MariaDB 10.4 (XAMPP).
+- **Bantuan AI (sama dengan proposal Bagian 7.2):**
+  - **Claude (Anthropic):** menyarankan pertanyaan survei, menganalisis jawaban survei, meriset produk pembanding, menyusun draf proposal, dan membuat kode awal prototype (server, skema database, halaman). Tim memverifikasi semua angka survei dengan jawaban asli, menyunting teks, serta meninjau dan menguji kode.
+  - **Google Antigravity:** membuat Apps Script untuk formulir survei lanjutan. Tim meninjau formulir dan menjalankan script-nya.
 
 ## Anggota & kontribusi
 
-- Abid Syauqi Rabbani (ketua): **[isi]**
-- Bagas Aryasatya Pratama: **[isi]**
-- Salman Alfarisy: **[isi]**
+- **Abid Syauqi Rabbani (ketua):** desain survei dan komunikasi dengan bank sampah, analisis survei, abstrak, proposal.
+- **Bagas Aryasatya Pratama:** meninjau dan menguji skema database, REST API, dan script setup; bertanggung jawab atas back end dan deployment.
+- **Salman Alfarisy:** meninjau dan menguji halaman dan tampilan HP; naskah dan rekaman video; bertanggung jawab atas front end.
