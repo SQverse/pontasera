@@ -1,6 +1,6 @@
 # PONTASERA
 
-**Pontianak Tata Kelola Sampah Terpadu**: aplikasi web untuk mencatat setoran bank sampah dan membuat rekap per jenis sampah secara otomatis.
+**Pontianak Tata Kelola Sampah Terpadu**: aplikasi web untuk mencatat setoran bank sampah (langsung di HP atau lewat slip kertas) dan membuat rekap per jenis sampah secara otomatis.
 
 Tim **Panti Jomblo Al-Amin**, STACK 2026 (GDGoC ITB), Case 2: Stronger Communities and Everyday Services.
 
@@ -13,7 +13,7 @@ Tim **Panti Jomblo Al-Amin**, STACK 2026 (GDGoC ITB), Case 2: Stronger Communiti
 | Login petugas (password di-hash dengan bcrypt, sesi server) | Selesai |
 | Data nasabah: daftar, cari, tambah (tanpa NIK) | Selesai |
 | Jenis & harga sampah per kg: tambah, ubah harga, aktif/nonaktif | Selesai |
-| **Input Setoran (input sekaligus)**: salin banyak baris dari slip/buku, nilai rupiah dihitung otomatis | Selesai |
+| **Input Setoran**: langsung di HP saat menimbang (tampilan kartu) atau salin banyak baris dari slip sekaligus; nilai rupiah dihitung otomatis | Selesai |
 | Harga disimpan per transaksi (perubahan harga tidak mengubah setoran lama) | Selesai |
 | Riwayat setoran per nasabah | Selesai |
 | **Rekap per jenis sampah** untuk periode tertentu (total sampah terkelola) + cetak | Selesai |

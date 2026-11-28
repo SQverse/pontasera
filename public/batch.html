@@ -10,7 +10,7 @@
   <main>
     <div class="page-head">
       <h1>Input Setoran</h1>
-      <div class="muted">Salin isi slip atau buku setoran baris demi baris. Satu baris = satu jenis sampah. Nilai rupiah dihitung otomatis.</div>
+      <div class="muted">Catat langsung saat menimbang, atau salin dari slip di akhir hari. Satu baris = satu jenis sampah. Nilai rupiah dihitung otomatis.</div>
     </div>
 
     <div id="msg" class="hidden"></div>
@@ -84,7 +84,7 @@
         <td class="col-no"></td>
         <td><select class="member" aria-label="Nasabah">${memberOptions(memberId)}</select></td>
         <td><select class="material" aria-label="Jenis sampah">${materialOptions('')}</select></td>
-        <td class="col-weight"><input class="weight" inputmode="decimal" placeholder="0,0" aria-label="Berat (kg)"></td>
+        <td class="col-weight"><input class="weight" inputmode="decimal" placeholder="Berat (kg)" aria-label="Berat (kg)"></td>
         <td class="col-value num value">-</td>
         <td class="col-del"><button type="button" class="btn-danger-link del" title="Hapus baris" aria-label="Hapus baris">✕</button></td>`;
       tbody.appendChild(tr);
