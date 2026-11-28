@@ -152,7 +152,8 @@ tr.clickable:hover td { background: var(--green-soft); }
   .batch-table, .batch-table tbody, .batch-table tfoot { display: block; }
   .batch-table tbody tr {
     display: grid;
-    grid-template-columns: 24px 1fr 1fr 36px;
+    /* minmax(0, 1fr): kolom boleh menyempit di bawah lebar opsi <select> terpanjang */
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 36px;
     grid-template-areas:
       "no mem mem del"
       "no mat mat mat"
@@ -162,7 +163,8 @@ tr.clickable:hover td { background: var(--green-soft); }
     padding: 10px 0;
     border-bottom: 1px solid var(--line);
   }
-  .batch-table tbody td { border: none; padding: 0; }
+  .batch-table tbody td { border: none; padding: 0; min-width: 0; }
+  .batch-table select, .batch-table input { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   .batch-table .col-no, .batch-table .col-weight, .batch-table .col-value, .batch-table .col-del { width: auto; }
   .batch-table tbody td:nth-child(1) { grid-area: no; align-self: start; padding-top: 10px; }
   .batch-table tbody td:nth-child(2) { grid-area: mem; }
@@ -171,7 +173,7 @@ tr.clickable:hover td { background: var(--green-soft); }
   .batch-table tbody td:nth-child(5) { grid-area: val; font-weight: 600; }
   .batch-table tbody td:nth-child(6) { grid-area: del; text-align: right; }
   .batch-table tr.row-error { background: var(--danger-soft); }
-  .batch-table tfoot tr { display: flex; gap: 12px; justify-content: space-between; padding-top: 10px; }
+  .batch-table tfoot tr { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; padding-top: 10px; }
   .batch-table tfoot td { padding: 0; border: none; }
   .batch-table tfoot td:empty { display: none; }
 }
