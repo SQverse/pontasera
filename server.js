@@ -25,7 +25,7 @@ app.use('/api/members', requireLogin, require('./routes/members'));
 app.use('/api/materials', requireLogin, require('./routes/materials'));
 app.use('/api/deposits', requireLogin, require('./routes/deposits'));
 app.use('/api/reports', requireLogin, require('./routes/reports'));
-app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan.' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint not found.' }));
 
 // Halaman web (HTML, CSS, JS)
 app.use(express.static(path.join(__dirname, 'public')));
@@ -33,11 +33,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Error handler
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: 'Format data tidak valid.' });
+    return res.status(400).json({ error: 'Invalid data format.' });
   }
   if (!err.expose) console.error(err);
   res.status(err.status || 500).json({
-    error: err.expose ? err.message : 'Terjadi kesalahan pada server.',
+    error: err.expose ? err.message : 'Internal server error.',
     ...(err.extra || {})
   });
 });

@@ -6,7 +6,7 @@ const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch
 // Menolak request API jika petugas belum login
 function requireLogin(req, res, next) {
   if (!req.session.user) {
-    return res.status(401).json({ error: 'Silakan masuk terlebih dahulu.' });
+    return res.status(401).json({ error: 'Please sign in first.' });
   }
   next();
 }

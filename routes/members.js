@@ -31,9 +31,9 @@ router.post('/', ah(async (req, res) => {
   const phone = String(req.body?.phone || '').trim();
   let memberNumber = String(req.body?.member_number || '').trim();
 
-  if (!name || name.length > 100) throw badRequest('Nama nasabah wajib diisi (maksimal 100 karakter).');
-  if (phone && !/^[0-9+\-\s]{8,20}$/.test(phone)) throw badRequest('Nomor HP tidak valid.');
-  if (memberNumber && !/^[A-Za-z0-9-]{1,10}$/.test(memberNumber)) throw badRequest('Nomor nasabah maksimal 10 huruf/angka.');
+  if (!name || name.length > 100) throw badRequest('Member name is required (max 100 characters).');
+  if (phone && !/^[0-9+\-\s]{8,20}$/.test(phone)) throw badRequest('Invalid phone number.');
+  if (memberNumber && !/^[A-Za-z0-9-]{1,10}$/.test(memberNumber)) throw badRequest('Member number must be at most 10 letters/digits.');
 
   if (!memberNumber) {
     // Nomor otomatis: angka terbesar + 1, 3 digit (001, 002, ...)
@@ -50,7 +50,7 @@ router.post('/', ah(async (req, res) => {
     );
     res.status(201).json({ member: { id: r.insertId, member_number: memberNumber, name, phone: phone || null } });
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') throw badRequest(`Nomor nasabah ${memberNumber} sudah dipakai.`);
+    if (err.code === 'ER_DUP_ENTRY') throw badRequest(`Member number ${memberNumber} is already taken.`);
     throw err;
   }
 }));
@@ -58,10 +58,10 @@ router.post('/', ah(async (req, res) => {
 // GET /api/members/:id/history -> riwayat setoran satu nasabah
 router.get('/:id/history', ah(async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) throw badRequest('ID nasabah tidak valid.');
+  if (!Number.isInteger(id)) throw badRequest('Invalid member ID.');
 
   const [[member]] = await pool.query('SELECT id, member_number, name, phone FROM members WHERE id = ?', [id]);
-  if (!member) return res.status(404).json({ error: 'Nasabah tidak ditemukan.' });
+  if (!member) return res.status(404).json({ error: 'Member not found.' });
 
   const [rows] = await pool.query(
     `SELECT d.id AS deposit_id, d.deposit_date, u.name AS officer,

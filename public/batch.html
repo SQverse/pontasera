@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Input Setoran · PONTASERA</title>
+  <title>Record Deposits · PONTASERA</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <main>
     <div class="page-head">
-      <h1>Input Setoran</h1>
-      <div class="muted">Catat langsung saat menimbang, atau salin dari slip di akhir hari. Satu baris = satu jenis sampah. Nilai rupiah dihitung otomatis.</div>
+      <h1>Record Deposits</h1>
+      <div class="muted">Record directly while weighing, or copy from the slips at the end of the day. One row = one waste type. The rupiah value is calculated automatically.</div>
     </div>
 
     <div id="msg" class="hidden"></div>
@@ -18,11 +18,11 @@
     <div class="card">
       <div class="inline-fields" style="margin-bottom:12px">
         <div class="field">
-          <label for="depositDate">Tanggal setoran</label>
+          <label for="depositDate">Deposit date</label>
           <input type="date" id="depositDate">
         </div>
         <div class="field" style="flex:0 0 auto">
-          <a class="btn btn-light" href="/slip.html" target="_blank">Cetak slip kosong</a>
+          <a class="btn btn-light" href="/slip.html" target="_blank">Print blank slips</a>
         </div>
       </div>
 
@@ -31,10 +31,10 @@
           <thead>
             <tr>
               <th class="col-no">#</th>
-              <th>Nasabah</th>
-              <th>Jenis sampah</th>
-              <th class="col-weight num">Berat (kg)</th>
-              <th class="col-value num">Nilai</th>
+              <th>Member</th>
+              <th>Waste type</th>
+              <th class="col-weight num">Weight (kg)</th>
+              <th class="col-value num">Value</th>
               <th class="col-del"></th>
             </tr>
           </thead>
@@ -42,7 +42,7 @@
           <tfoot>
             <tr>
               <td></td>
-              <td colspan="2">Total (<span id="rowCount">0</span> baris)</td>
+              <td colspan="2">Total (<span id="rowCount">0</span> rows)</td>
               <td class="num" id="totalKg">0 kg</td>
               <td class="num" id="totalValue">Rp 0</td>
               <td></td>
@@ -52,12 +52,12 @@
       </div>
 
       <div class="actions" style="margin-top:12px">
-        <button type="button" class="btn-light" id="addRow">+ Tambah baris</button>
+        <button type="button" class="btn-light" id="addRow">+ Add row</button>
       </div>
-      <p class="muted">Tips: tekan <strong>Enter</strong> di kolom berat untuk menambah baris baru dengan nasabah yang sama.</p>
+      <p class="muted">Tip: press <strong>Enter</strong> in the weight field to add a new row for the same member.</p>
     </div>
 
-    <button type="button" class="btn-big" id="saveBtn">Simpan semua</button>
+    <button type="button" class="btn-big" id="saveBtn">Save all</button>
   </main>
 
   <script src="/js/common.js"></script>
@@ -68,12 +68,12 @@
     const msg = document.getElementById('msg');
 
     function memberOptions(selected) {
-      return '<option value="">Pilih nasabah</option>' + members.map((m) =>
+      return '<option value="">Select member</option>' + members.map((m) =>
         `<option value="${m.id}" ${String(m.id) === String(selected) ? 'selected' : ''}>${esc(m.member_number)} · ${esc(m.name)}</option>`
       ).join('');
     }
     function materialOptions(selected) {
-      return '<option value="">Pilih jenis</option>' + materials.map((m) =>
+      return '<option value="">Select type</option>' + materials.map((m) =>
         `<option value="${m.id}" ${String(m.id) === String(selected) ? 'selected' : ''}>${esc(m.name)} (${fmtRp(m.price_per_kg)}/kg)</option>`
       ).join('');
     }
@@ -82,11 +82,11 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="col-no"></td>
-        <td><select class="member" aria-label="Nasabah">${memberOptions(memberId)}</select></td>
-        <td><select class="material" aria-label="Jenis sampah">${materialOptions('')}</select></td>
-        <td class="col-weight"><input class="weight" inputmode="decimal" placeholder="Berat (kg)" aria-label="Berat (kg)"></td>
+        <td><select class="member" aria-label="Member">${memberOptions(memberId)}</select></td>
+        <td><select class="material" aria-label="Waste type">${materialOptions('')}</select></td>
+        <td class="col-weight"><input class="weight" inputmode="decimal" placeholder="Weight (kg)" aria-label="Weight (kg)"></td>
         <td class="col-value num value">-</td>
-        <td class="col-del"><button type="button" class="btn-danger-link del" title="Hapus baris" aria-label="Hapus baris">✕</button></td>`;
+        <td class="col-del"><button type="button" class="btn-danger-link del" title="Delete row" aria-label="Delete row">✕</button></td>`;
       tbody.appendChild(tr);
       renumber();
       const target = focus === 'material' ? tr.querySelector('.material') : tr.querySelector('.member');
@@ -157,7 +157,7 @@
         const d = rowData(tr);
         return d.member_id || d.material_id || tr.querySelector('.weight').value.trim();
       });
-      if (!filled.length) return showAlert(msg, 'Isi minimal satu baris setoran.');
+      if (!filled.length) return showAlert(msg, 'Fill in at least one deposit row.');
 
       const rows = filled.map((tr) => {
         const d = rowData(tr);
@@ -172,7 +172,7 @@
           rows
         });
         showAlert(msg,
-          `Tersimpan: ${saved.deposits} setoran (${saved.items} baris), ${fmtKg(saved.total_kg)}, ${fmtRp(saved.total_value)}. Rekap sudah otomatis diperbarui.`,
+          `Saved: ${saved.deposits} deposits (${saved.items} rows), ${fmtKg(saved.total_kg)}, ${fmtRp(saved.total_value)}. The recap has been updated automatically.`,
           'success');
         tbody.innerHTML = '';
         addRow();

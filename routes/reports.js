@@ -14,8 +14,8 @@ function todayISO() {
 // (= total sampah terkelola, angka yang selama ini direkap manual).
 router.get('/recap', ah(async (req, res) => {
   const { from, to } = req.query;
-  if (!isISODate(from) || !isISODate(to)) throw badRequest('Tanggal periode tidak valid.');
-  if (from > to) throw badRequest('Tanggal awal harus sebelum tanggal akhir.');
+  if (!isISODate(from) || !isISODate(to)) throw badRequest('Invalid period dates.');
+  if (from > to) throw badRequest('Start date must be before end date.');
 
   const [materials] = await pool.query(
     `SELECT m.id, m.name,

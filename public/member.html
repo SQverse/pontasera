@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nasabah · PONTASERA</title>
+  <title>Members · PONTASERA</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <main>
     <div class="page-head">
-      <h1>Nasabah</h1>
-      <div class="muted">Cari nasabah untuk melihat riwayat setorannya, atau daftarkan nasabah baru.</div>
+      <h1>Members</h1>
+      <div class="muted">Search for a member to see their deposit history, or register a new member.</div>
     </div>
 
     <div id="msg" class="hidden"></div>
@@ -22,12 +22,12 @@
           <h2 id="hName" style="margin-bottom:2px"></h2>
           <div class="muted" id="hMeta"></div>
         </div>
-        <a class="btn btn-light" href="/member.html">← Semua nasabah</a>
+        <a class="btn btn-light" href="/member.html">← All members</a>
       </div>
       <div class="grid grid-3" style="margin:12px 0">
-        <div class="stat"><div class="label">Jumlah setoran</div><div class="value" id="hCount">-</div></div>
-        <div class="stat"><div class="label">Total berat</div><div class="value" id="hKg">-</div></div>
-        <div class="stat"><div class="label">Total nilai</div><div class="value" id="hValue">-</div></div>
+        <div class="stat"><div class="label">Number of deposits</div><div class="value" id="hCount">-</div></div>
+        <div class="stat"><div class="label">Total weight</div><div class="value" id="hKg">-</div></div>
+        <div class="stat"><div class="label">Total value</div><div class="value" id="hValue">-</div></div>
       </div>
       <div id="hList"></div>
     </div>
@@ -35,24 +35,24 @@
     <!-- Daftar nasabah -->
     <div id="listSection">
       <div class="card">
-        <h2>Daftarkan nasabah baru</h2>
+        <h2>Register a new member</h2>
         <form class="inline-fields" id="addForm">
-          <div class="field"><label for="newName">Nama</label><input id="newName" maxlength="100" required></div>
-          <div class="field"><label for="newPhone">No. HP (opsional)</label><input id="newPhone" inputmode="tel" maxlength="20"></div>
-          <div class="field" style="flex:0 0 auto"><button type="submit">Simpan</button></div>
+          <div class="field"><label for="newName">Name</label><input id="newName" maxlength="100" required></div>
+          <div class="field"><label for="newPhone">Phone number (optional)</label><input id="newPhone" inputmode="tel" maxlength="20"></div>
+          <div class="field" style="flex:0 0 auto"><button type="submit">Save</button></div>
         </form>
-        <p class="muted" style="margin-bottom:0">Nomor nasabah dibuat otomatis. PONTASERA tidak menyimpan NIK.</p>
+        <p class="muted" style="margin-bottom:0">Member numbers are generated automatically. PONTASERA does not store national ID numbers (NIK).</p>
       </div>
 
       <div class="card">
         <div class="field">
-          <label for="search">Cari nama atau nomor nasabah</label>
-          <input id="search" placeholder="contoh: 007 atau Siti">
+          <label for="search">Search by member name or number</label>
+          <input id="search" placeholder="e.g. 007 or Siti">
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>No.</th><th>Nama</th><th class="num">Setoran</th><th class="num">Total berat</th><th class="num">Total nilai</th><th>Terakhir</th></tr></thead>
-            <tbody id="list"><tr><td colspan="6" class="empty">Memuat...</td></tr></tbody>
+            <thead><tr><th>No.</th><th>Name</th><th class="num">Deposits</th><th class="num">Total weight</th><th class="num">Total value</th><th>Last deposit</th></tr></thead>
+            <tbody id="list"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -76,7 +76,7 @@
               <td class="num">${fmtRp(m.total_value)}</td>
               <td>${m.last_deposit ? fmtDate(m.last_deposit) : '-'}</td>
             </tr>`).join('')
-        : '<tr><td colspan="6" class="empty">Nasabah tidak ditemukan.</td></tr>';
+        : '<tr><td colspan="6" class="empty">No members found.</td></tr>';
     }
 
     async function loadHistory(id) {
@@ -84,7 +84,7 @@
       document.getElementById('listSection').classList.add('hidden');
       document.getElementById('historyCard').classList.remove('hidden');
       document.getElementById('hName').textContent = `${data.member.member_number} · ${data.member.name}`;
-      document.getElementById('hMeta').textContent = data.member.phone ? `HP: ${data.member.phone}` : 'Riwayat setoran';
+      document.getElementById('hMeta').textContent = data.member.phone ? `Phone: ${data.member.phone}` : 'Deposit history';
       document.getElementById('hCount').textContent = data.totals.deposit_count;
       document.getElementById('hKg').textContent = fmtKg(data.totals.total_kg);
       document.getElementById('hValue').textContent = fmtRp(data.totals.total_value);
@@ -94,7 +94,7 @@
               <div class="head"><span>${fmtDate(d.deposit_date)}</span><span>${fmtRp(d.total_value)}</span></div>
               <ul>${d.items.map((it) => `<li>${esc(it.material)}: ${fmtKg(it.weight_kg)} × ${fmtRp(it.price_per_kg)} = ${fmtRp(it.value)}</li>`).join('')}</ul>
             </div>`).join('')
-        : '<div class="empty">Belum ada setoran.</div>';
+        : '<div class="empty">No deposits yet.</div>';
     }
 
     let timer;
@@ -111,7 +111,7 @@
           name: document.getElementById('newName').value,
           phone: document.getElementById('newPhone').value
         });
-        showAlert(msg, `Nasabah ${member.member_number} · ${member.name} berhasil didaftarkan.`, 'success');
+        showAlert(msg, `Member ${member.member_number} · ${member.name} registered successfully.`, 'success');
         e.target.reset();
         await loadList(document.getElementById('search').value);
       } catch (err) {

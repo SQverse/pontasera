@@ -17,18 +17,18 @@ const MAX_WEIGHT_KG = 1000;
 router.post('/batch', ah(async (req, res) => {
   const { deposit_date: depositDate, rows } = req.body || {};
 
-  if (!isISODate(depositDate)) throw badRequest('Tanggal setoran tidak valid.');
-  if (!Array.isArray(rows) || rows.length === 0) throw badRequest('Isi minimal satu baris setoran.');
-  if (rows.length > MAX_ROWS) throw badRequest(`Maksimal ${MAX_ROWS} baris sekali simpan.`);
+  if (!isISODate(depositDate)) throw badRequest('Invalid deposit date.');
+  if (!Array.isArray(rows) || rows.length === 0) throw badRequest('Fill in at least one deposit row.');
+  if (rows.length > MAX_ROWS) throw badRequest(`At most ${MAX_ROWS} rows per save.`);
 
   const clean = rows.map((r, i) => {
     const memberId = Number(r?.member_id);
     const materialId = Number(r?.material_id);
     const weight = Math.round(Number(r?.weight_kg) * 100) / 100;
-    if (!Number.isInteger(memberId)) throw badRequest(`Baris ${i + 1}: pilih nasabah.`, { row: i });
-    if (!Number.isInteger(materialId)) throw badRequest(`Baris ${i + 1}: pilih jenis sampah.`, { row: i });
+    if (!Number.isInteger(memberId)) throw badRequest(`Row ${i + 1}: select a member.`, { row: i });
+    if (!Number.isInteger(materialId)) throw badRequest(`Row ${i + 1}: select a waste type.`, { row: i });
     if (!Number.isFinite(weight) || weight <= 0 || weight > MAX_WEIGHT_KG) {
-      throw badRequest(`Baris ${i + 1}: berat harus lebih dari 0 dan maksimal ${MAX_WEIGHT_KG} kg.`, { row: i });
+      throw badRequest(`Row ${i + 1}: weight must be greater than 0 and at most ${MAX_WEIGHT_KG} kg.`, { row: i });
     }
     return { index: i, memberId, materialId, weight };
   });
@@ -49,8 +49,8 @@ router.post('/batch', ah(async (req, res) => {
     const priceOf = new Map(materialRows.map((m) => [m.id, m.price_per_kg]));
 
     for (const r of clean) {
-      if (!validMembers.has(r.memberId)) throw badRequest(`Baris ${r.index + 1}: nasabah tidak ditemukan.`, { row: r.index });
-      if (!priceOf.has(r.materialId)) throw badRequest(`Baris ${r.index + 1}: jenis sampah tidak aktif atau tidak ditemukan.`, { row: r.index });
+      if (!validMembers.has(r.memberId)) throw badRequest(`Row ${r.index + 1}: member not found.`, { row: r.index });
+      if (!priceOf.has(r.materialId)) throw badRequest(`Row ${r.index + 1}: waste type is inactive or not found.`, { row: r.index });
     }
 
     // Gabungkan per nasabah (urutan pertama kali muncul dipertahankan)

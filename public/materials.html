@@ -1,34 +1,34 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Harga Sampah · PONTASERA</title>
+  <title>Waste Prices · PONTASERA</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <main>
     <div class="page-head">
-      <h1>Jenis &amp; Harga Sampah</h1>
-      <div class="muted">Mengubah harga hanya berlaku untuk setoran berikutnya. Nilai setoran lama tidak ikut berubah.</div>
+      <h1>Waste Types &amp; Prices</h1>
+      <div class="muted">Price changes apply only to future deposits. The value of past deposits does not change.</div>
     </div>
 
     <div id="msg" class="hidden"></div>
 
     <div class="card">
-      <h2>Tambah jenis sampah</h2>
+      <h2>Add waste type</h2>
       <form class="inline-fields" id="addForm">
-        <div class="field"><label for="newName">Nama jenis</label><input id="newName" maxlength="50" required></div>
-        <div class="field"><label for="newPrice">Harga per kg (Rp)</label><input id="newPrice" type="number" min="0" step="1" required></div>
-        <div class="field" style="flex:0 0 auto"><button type="submit">Tambah</button></div>
+        <div class="field"><label for="newName">Type name</label><input id="newName" maxlength="50" required></div>
+        <div class="field"><label for="newPrice">Price per kg (Rp)</label><input id="newPrice" type="number" min="0" step="1" required></div>
+        <div class="field" style="flex:0 0 auto"><button type="submit">Add</button></div>
       </form>
     </div>
 
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Jenis sampah</th><th class="num">Harga per kg (Rp)</th><th>Status</th><th></th></tr></thead>
-          <tbody id="rows"><tr><td colspan="4" class="empty">Memuat...</td></tr></tbody>
+          <thead><tr><th>Waste type</th><th class="num">Price per kg (Rp)</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -44,9 +44,9 @@
       tbody.innerHTML = materials.map((m) => `
         <tr data-id="${m.id}">
           <td>${esc(m.name)}</td>
-          <td class="num"><input class="price" type="number" min="0" step="1" value="${m.price_per_kg}" style="max-width:130px;text-align:right" aria-label="Harga ${esc(m.name)}"></td>
-          <td><label style="display:flex;gap:6px;align-items:center;margin:0;color:inherit"><input class="active" type="checkbox" style="width:auto" ${m.is_active ? 'checked' : ''}> Aktif</label></td>
-          <td><button type="button" class="btn-light save">Simpan</button></td>
+          <td class="num"><input class="price" type="number" min="0" step="1" value="${m.price_per_kg}" style="max-width:130px;text-align:right" aria-label="Price of ${esc(m.name)}"></td>
+          <td><label style="display:flex;gap:6px;align-items:center;margin:0;color:inherit"><input class="active" type="checkbox" style="width:auto" ${m.is_active ? 'checked' : ''}> Active</label></td>
+          <td><button type="button" class="btn-light save">Save</button></td>
         </tr>`).join('');
     }
 
@@ -59,7 +59,7 @@
           price_per_kg: Number(tr.querySelector('.price').value),
           is_active: tr.querySelector('.active').checked
         });
-        showAlert(msg, `${material.name}: ${fmtRp(material.price_per_kg)}/kg, ${material.is_active ? 'aktif' : 'nonaktif'}. Tersimpan.`, 'success');
+        showAlert(msg, `${material.name}: ${fmtRp(material.price_per_kg)}/kg, ${material.is_active ? 'active' : 'inactive'}. Saved.`, 'success');
       } catch (err) {
         showAlert(msg, err.message);
       }
@@ -73,7 +73,7 @@
           name: document.getElementById('newName').value,
           price_per_kg: Number(document.getElementById('newPrice').value)
         });
-        showAlert(msg, `${material.name} ditambahkan.`, 'success');
+        showAlert(msg, `${material.name} added.`, 'success');
         e.target.reset();
         await load();
       } catch (err) {

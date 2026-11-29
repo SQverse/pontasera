@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Slip Setoran · PONTASERA</title>
+  <title>Deposit Slip · PONTASERA</title>
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .slips { display: grid; gap: 16px; }
@@ -23,11 +23,11 @@
 <body>
   <main>
     <div class="no-print page-head">
-      <h1>Slip Setoran Kosong</h1>
-      <p class="muted">Cetak slip ini untuk dipakai saat menimbang. Isinya (tanggal, nomor nasabah, berat per jenis) sama dengan yang diisi di halaman Input Setoran, jadi mudah disalin ke PONTASERA di akhir hari.</p>
+      <h1>Blank Deposit Slips</h1>
+      <p class="muted">Print these slips to use while weighing. Their fields (date, member number, weight per type) match the Record Deposits page, so they are easy to copy into PONTASERA at the end of the day.</p>
       <div class="actions">
-        <button type="button" onclick="window.print()">Cetak (4 slip per A4)</button>
-        <a class="btn btn-light" href="/batch.html">← Kembali ke Input Setoran</a>
+        <button type="button" onclick="window.print()">Print (4 slips per A4)</button>
+        <a class="btn btn-light" href="/batch.html">← Back to Record Deposits</a>
       </div>
     </div>
     <div class="slips" id="slips"></div>
@@ -38,16 +38,16 @@
       const { materials } = await API.get('/api/materials');
       const one = `
         <div class="slip">
-          <h3>SLIP SETORAN BANK SAMPAH</h3>
+          <h3>WASTE BANK DEPOSIT SLIP</h3>
           <div class="meta">
-            <span>Tanggal: <span class="box">&nbsp;</span></span>
-            <span>No. nasabah: <span class="box">&nbsp;</span></span>
+            <span>Date: <span class="box">&nbsp;</span></span>
+            <span>Member no.: <span class="box">&nbsp;</span></span>
           </div>
           <table>
-            <thead><tr><th>Jenis sampah</th><th>Berat (kg)</th></tr></thead>
+            <thead><tr><th>Waste type</th><th>Weight (kg)</th></tr></thead>
             <tbody>${materials.map((m) => `<tr><td>${esc(m.name)}</td><td class="blank"></td></tr>`).join('')}</tbody>
           </table>
-          <div class="meta" style="margin-top:8px"><span>Petugas: <span class="box">&nbsp;</span></span></div>
+          <div class="meta" style="margin-top:8px"><span>Officer: <span class="box">&nbsp;</span></span></div>
         </div>`;
       document.getElementById('slips').innerHTML = one.repeat(4);
     })().catch((err) => console.error(err));

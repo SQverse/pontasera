@@ -6,7 +6,7 @@ const router = express.Router();
 
 function parsePrice(v) {
   const n = Number(v);
-  if (!Number.isInteger(n) || n < 0 || n > 1000000) throw badRequest('Harga per kg harus bilangan bulat 0 sampai 1.000.000.');
+  if (!Number.isInteger(n) || n < 0 || n > 1000000) throw badRequest('Price per kg must be a whole number from 0 to 1,000,000.');
   return n;
 }
 
@@ -24,7 +24,7 @@ router.get('/', ah(async (req, res) => {
 // POST /api/materials  { name, price_per_kg }
 router.post('/', ah(async (req, res) => {
   const name = String(req.body?.name || '').trim();
-  if (!name || name.length > 50) throw badRequest('Nama jenis sampah wajib diisi (maksimal 50 karakter).');
+  if (!name || name.length > 50) throw badRequest('Waste type name is required (max 50 characters).');
   const price = parsePrice(req.body?.price_per_kg);
   try {
     const [[{ next }]] = await pool.query('SELECT COALESCE(MAX(sort_order), 0) + 1 AS next FROM materials');
@@ -34,7 +34,7 @@ router.post('/', ah(async (req, res) => {
     );
     res.status(201).json({ material: { id: r.insertId, name, price_per_kg: price, is_active: true } });
   } catch (err) {
-    if (err.code === 'ER_DUP_ENTRY') throw badRequest(`Jenis "${name}" sudah ada.`);
+    if (err.code === 'ER_DUP_ENTRY') throw badRequest(`Type "${name}" already exists.`);
     throw err;
   }
 }));
@@ -43,7 +43,7 @@ router.post('/', ah(async (req, res) => {
 // Mengubah harga TIDAK mengubah setoran lama (harga disimpan per transaksi).
 router.put('/:id', ah(async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) throw badRequest('ID tidak valid.');
+  if (!Number.isInteger(id)) throw badRequest('Invalid ID.');
 
   const fields = [];
   const values = [];
@@ -51,13 +51,13 @@ router.put('/:id', ah(async (req, res) => {
   if (req.body?.is_active !== undefined)    { fields.push('is_active = ?');    values.push(req.body.is_active ? 1 : 0); }
   if (req.body?.name !== undefined) {
     const name = String(req.body.name).trim();
-    if (!name || name.length > 50) throw badRequest('Nama jenis sampah tidak valid.');
+    if (!name || name.length > 50) throw badRequest('Invalid waste type name.');
     fields.push('name = ?'); values.push(name);
   }
-  if (!fields.length) throw badRequest('Tidak ada yang diubah.');
+  if (!fields.length) throw badRequest('Nothing to update.');
 
   const [r] = await pool.query(`UPDATE materials SET ${fields.join(', ')} WHERE id = ?`, [...values, id]);
-  if (!r.affectedRows) return res.status(404).json({ error: 'Jenis sampah tidak ditemukan.' });
+  if (!r.affectedRows) return res.status(404).json({ error: 'Waste type not found.' });
   const [[row]] = await pool.query('SELECT id, name, price_per_kg, is_active FROM materials WHERE id = ?', [id]);
   res.json({ material: { ...row, is_active: !!row.is_active } });
 }));

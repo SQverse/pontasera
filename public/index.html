@@ -1,43 +1,43 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Beranda · PONTASERA</title>
+  <title>Home · PONTASERA</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
     <div class="page-head">
-      <h1 id="greeting">Beranda</h1>
+      <h1 id="greeting">Home</h1>
       <div class="muted" id="todayLabel"></div>
     </div>
 
-    <h2>Hari ini</h2>
+    <h2>Today</h2>
     <div class="grid grid-3" style="margin-bottom:16px">
-      <div class="stat"><div class="label">Setoran</div><div class="value" id="tCount">-</div></div>
-      <div class="stat"><div class="label">Total berat</div><div class="value" id="tKg">-</div></div>
-      <div class="stat"><div class="label">Total nilai</div><div class="value" id="tValue">-</div></div>
+      <div class="stat"><div class="label">Deposits</div><div class="value" id="tCount">-</div></div>
+      <div class="stat"><div class="label">Total weight</div><div class="value" id="tKg">-</div></div>
+      <div class="stat"><div class="label">Total value</div><div class="value" id="tValue">-</div></div>
     </div>
 
-    <h2>Bulan ini</h2>
+    <h2>This month</h2>
     <div class="grid grid-3" style="margin-bottom:16px">
-      <div class="stat"><div class="label">Setoran</div><div class="value" id="mCount">-</div></div>
-      <div class="stat"><div class="label">Sampah terkelola</div><div class="value" id="mKg">-</div></div>
-      <div class="stat"><div class="label">Total nilai</div><div class="value" id="mValue">-</div></div>
+      <div class="stat"><div class="label">Deposits</div><div class="value" id="mCount">-</div></div>
+      <div class="stat"><div class="label">Waste managed</div><div class="value" id="mKg">-</div></div>
+      <div class="stat"><div class="label">Total value</div><div class="value" id="mValue">-</div></div>
     </div>
 
     <div class="grid grid-2" style="margin-bottom:16px">
-      <a class="btn btn-big" href="/batch.html">+ Input Setoran</a>
-      <a class="btn btn-big btn-light" href="/recap.html">Lihat Rekap</a>
+      <a class="btn btn-big" href="/batch.html">+ Record Deposits</a>
+      <a class="btn btn-big btn-light" href="/recap.html">View Recap</a>
     </div>
 
     <div class="card">
-      <h2>Setoran terakhir</h2>
+      <h2>Recent deposits</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tanggal</th><th>Nasabah</th><th class="num">Berat</th><th class="num">Nilai</th></tr></thead>
-          <tbody id="recent"><tr><td colspan="4" class="empty">Memuat...</td></tr></tbody>
+          <thead><tr><th>Date</th><th>Member</th><th class="num">Weight</th><th class="num">Value</th></tr></thead>
+          <tbody id="recent"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -46,7 +46,7 @@
   <script>
     (async () => {
       const user = await initPage('index');
-      document.getElementById('greeting').textContent = `Halo, ${user.name}`;
+      document.getElementById('greeting').textContent = `Hello, ${user.name}`;
       const s = await API.get('/api/reports/summary');
       document.getElementById('todayLabel').textContent = fmtDate(s.today);
       document.getElementById('tCount').textContent = s.today_summary.deposit_count;
@@ -65,7 +65,7 @@
               <td class="num">${fmtKg(r.total_kg)}</td>
               <td class="num">${fmtRp(r.total_value)}</td>
             </tr>`).join('')
-        : '<tr><td colspan="4" class="empty">Belum ada setoran.</td></tr>';
+        : '<tr><td colspan="4" class="empty">No deposits yet.</td></tr>';
     })().catch((err) => console.error(err));
   </script>
 </body>

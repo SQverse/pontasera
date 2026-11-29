@@ -10,11 +10,11 @@ const API = {
     });
     if (res.status === 401 && !location.pathname.endsWith('/login.html')) {
       location.href = '/login.html';
-      throw new Error('Silakan masuk terlebih dahulu.');
+      throw new Error('Please sign in first.');
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(data.error || 'Terjadi kesalahan.');
+      const err = new Error(data.error || 'Something went wrong.');
       err.data = data;
       throw err;
     }
@@ -26,9 +26,9 @@ const API = {
 };
 
 // Format angka & tanggal Indonesia
-const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-const fmtKg = (n) => (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' kg';
-const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtRp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const fmtKg = (n) => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' kg';
+const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function todayISO() {
   const d = new Date();
@@ -58,20 +58,20 @@ function hideAlert(el) { el.classList.add('hidden'); }
 async function initPage(active) {
   const { user } = await API.get('/api/me');
   const links = [
-    ['index', 'Beranda', '/index.html'],
-    ['batch', 'Input Setoran', '/batch.html'],
-    ['member', 'Nasabah', '/member.html'],
-    ['recap', 'Rekap', '/recap.html'],
-    ['materials', 'Harga Sampah', '/materials.html']
+    ['index', 'Home', '/index.html'],
+    ['batch', 'Record Deposits', '/batch.html'],
+    ['member', 'Members', '/member.html'],
+    ['recap', 'Recap', '/recap.html'],
+    ['materials', 'Waste Prices', '/materials.html']
   ];
   const header = document.createElement('div');
   header.innerHTML = `
-    <div class="demo-banner">Prototype STACK 2026 · semua nama nasabah, harga, dan transaksi adalah <strong>data contoh (simulasi)</strong></div>
+    <div class="demo-banner">Prototype STACK 2026 · all member names, prices, and transactions are <strong>sample (simulated) data</strong></div>
     <header class="topbar">
       <a class="brand" href="/index.html">PONTASERA</a>
       <div class="actions" style="align-items:center">
         <span class="user">${esc(user.name)}</span>
-        <button type="button" id="logoutBtn">Keluar</button>
+        <button type="button" id="logoutBtn">Sign out</button>
       </div>
     </header>
     <nav class="menu">

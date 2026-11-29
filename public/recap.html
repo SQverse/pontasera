@@ -1,49 +1,49 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rekap · PONTASERA</title>
+  <title>Recap · PONTASERA</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <main>
     <div class="page-head">
-      <h1>Rekap per Jenis Sampah</h1>
-      <div class="muted">Total sampah terkelola per jenis untuk periode yang dipilih. Dihitung otomatis dari semua setoran, tanpa merekap buku.</div>
+      <h1>Recap by Waste Type</h1>
+      <div class="muted">Total waste managed per type for the selected period. Calculated automatically from all deposits, with no manual tallying of the ledger.</div>
     </div>
 
     <div id="msg" class="hidden"></div>
 
     <div class="card no-print">
       <div class="inline-fields">
-        <div class="field"><label for="from">Dari tanggal</label><input type="date" id="from"></div>
-        <div class="field"><label for="to">Sampai tanggal</label><input type="date" id="to"></div>
-        <div class="field" style="flex:0 0 auto"><button type="button" id="showBtn">Tampilkan</button></div>
+        <div class="field"><label for="from">From date</label><input type="date" id="from"></div>
+        <div class="field"><label for="to">To date</label><input type="date" id="to"></div>
+        <div class="field" style="flex:0 0 auto"><button type="button" id="showBtn">Show</button></div>
       </div>
       <div class="actions" style="margin-top:12px">
-        <button type="button" class="btn-light" data-range="this-month">Bulan ini</button>
-        <button type="button" class="btn-light" data-range="last-month">Bulan lalu</button>
-        <button type="button" class="btn-light" data-range="this-year">Tahun ini</button>
-        <button type="button" class="btn-light" onclick="window.print()">Cetak</button>
+        <button type="button" class="btn-light" data-range="this-month">This month</button>
+        <button type="button" class="btn-light" data-range="last-month">Last month</button>
+        <button type="button" class="btn-light" data-range="this-year">This year</button>
+        <button type="button" class="btn-light" onclick="window.print()">Print</button>
       </div>
     </div>
 
     <div class="card">
-      <h2 id="periodLabel">Rekap</h2>
+      <h2 id="periodLabel">Recap</h2>
       <div class="grid grid-3" style="margin-bottom:12px">
-        <div class="stat"><div class="label">Total sampah terkelola</div><div class="value" id="sKg">-</div></div>
-        <div class="stat"><div class="label">Total nilai</div><div class="value" id="sValue">-</div></div>
-        <div class="stat"><div class="label">Setoran / nasabah aktif</div><div class="value" id="sCount">-</div></div>
+        <div class="stat"><div class="label">Total waste managed</div><div class="value" id="sKg">-</div></div>
+        <div class="stat"><div class="label">Total value</div><div class="value" id="sValue">-</div></div>
+        <div class="stat"><div class="label">Deposits / active members</div><div class="value" id="sCount">-</div></div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Jenis sampah</th><th class="num">Berat</th><th class="num">Nilai</th><th class="num">Porsi berat</th></tr></thead>
-          <tbody id="rows"><tr><td colspan="4" class="empty">Memuat...</td></tr></tbody>
+          <thead><tr><th>Waste type</th><th class="num">Weight</th><th class="num">Value</th><th class="num">Share of weight</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
           <tfoot><tr><td>Total</td><td class="num" id="fKg"></td><td class="num" id="fValue"></td><td class="num">100%</td></tr></tfoot>
         </table>
       </div>
-      <p class="muted" style="margin-bottom:0">Angka total sampah terkelola dapat dipakai untuk laporan ke pihak luar, misalnya SIPSN.</p>
+      <p class="muted" style="margin-bottom:0">The total waste managed figure can be used for external reporting, e.g. to SIPSN.</p>
     </div>
   </main>
 
@@ -66,7 +66,7 @@
       hideAlert(msg);
       const data = await API.get(`/api/reports/recap?from=${fromEl.value}&to=${toEl.value}`);
       const t = data.totals;
-      document.getElementById('periodLabel').textContent = `Rekap ${fmtDate(data.period.from)} – ${fmtDate(data.period.to)}`;
+      document.getElementById('periodLabel').textContent = `Recap ${fmtDate(data.period.from)} – ${fmtDate(data.period.to)}`;
       document.getElementById('sKg').textContent = fmtKg(t.total_kg);
       document.getElementById('sValue').textContent = fmtRp(t.total_value);
       document.getElementById('sCount').textContent = `${t.deposit_count} / ${t.member_count}`;
@@ -78,9 +78,9 @@
           <td>${esc(m.name)}</td>
           <td class="num">${fmtKg(m.total_kg)}</td>
           <td class="num">${fmtRp(m.total_value)}</td>
-          <td class="num">${share.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</td>
+          <td class="num">${share.toLocaleString('en-US', { maximumFractionDigits: 1 })}%</td>
         </tr>`;
-      }).join('') || '<tr><td colspan="4" class="empty">Belum ada data.</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="empty">No data yet.</td></tr>';
     }
 
     document.getElementById('showBtn').addEventListener('click', () => load().catch((err) => showAlert(msg, err.message)));
